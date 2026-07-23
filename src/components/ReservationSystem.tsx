@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { CalendarCheck, Phone, User, CheckCircle2, AlertCircle, Sparkles, UtensilsCrossed, Users, MapPin } from 'lucide-react';
 import { Reservation } from '../types';
+import { getReservations, saveReservation } from '../data/knowledgeBase';
 
 export const ReservationSystem: React.FC = () => {
   const [reservations, setReservations] = useState<Reservation[]>([]);
@@ -14,23 +15,11 @@ export const ReservationSystem: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  const fetchReservations = async () => {
-    try {
-      const res = await fetch('/api/db/reservations');
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        setReservations(data);
-      }
-    } catch (e) {
-      console.error('Error fetching reservations:', e);
-    }
-  };
-
   useEffect(() => {
-    fetchReservations();
+    setReservations(getReservations());
   }, []);
 
-  const handleCreateReservation = async (e: React.FormEvent) => {
+  const handleCreateReservation = (e: React.FormEvent) => {
     e.preventDefault();
     if (!customerName || !customerPhone || !date || !time) {
       setNotification({ type: 'error', message: 'Preencha todos os campos obrigatórios.' });
@@ -41,31 +30,22 @@ export const ReservationSystem: React.FC = () => {
     setNotification(null);
 
     try {
-      const res = await fetch('/api/db/reservations', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          customerName,
-          customerPhone,
-          date,
-          time,
-          guestsCount,
-          specialRequests
-        })
+      const newRes = saveReservation({
+        customerName,
+        customerPhone,
+        date,
+        time,
+        guestsCount,
+        specialRequests
       });
 
-      const data = await res.json();
-      if (res.ok) {
-        setNotification({ type: 'success', message: `Reserva confirmada em Luanda! Código: ${data.reservation.id}` });
-        setCustomerName('');
-        setCustomerPhone('');
-        setSpecialRequests('');
-        await fetchReservations();
-      } else {
-        setNotification({ type: 'error', message: data.error || 'Erro ao realizar reserva.' });
-      }
+      setNotification({ type: 'success', message: `Reserva confirmada em Luanda! Código: ${newRes.id}` });
+      setCustomerName('');
+      setCustomerPhone('');
+      setSpecialRequests('');
+      setReservations(getReservations());
     } catch (err: any) {
-      setNotification({ type: 'error', message: 'Erro ao se conectar ao banco de dados.' });
+      setNotification({ type: 'error', message: 'Erro ao realizar reserva.' });
     } finally {
       setIsSubmitting(false);
     }
@@ -107,7 +87,6 @@ export const ReservationSystem: React.FC = () => {
         </div>
       )}
 
-      {/* Form and List Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         
         {/* Reservation Form */}

@@ -6,33 +6,21 @@ import { AngolaCulture } from './components/AngolaCulture';
 import { MenuCatalog } from './components/MenuCatalog';
 import { ReservationSystem } from './components/ReservationSystem';
 import { WeatherData } from './types';
+import { getWeatherForCity, getRAGDocuments } from './data/knowledgeBase';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<'chat' | 'rag' | 'angola' | 'menu' | 'reservations'>('chat');
   const [weather, setWeather] = useState<WeatherData | null>(null);
-  const [documentCount, setDocumentCount] = useState<number>(2); // 2 default preloaded docs
+  const [documentCount, setDocumentCount] = useState<number>(2);
   const [initialPromptForChat, setInitialPromptForChat] = useState<string | null>(null);
 
   useEffect(() => {
-    // Fetch live weather for Luanda on initial mount
-    fetch('/api/weather', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ city: 'Luanda' })
-    })
-      .then(res => res.json())
-      .then(data => setWeather(data))
-      .catch(err => console.error('Error loading initial weather:', err));
+    // Load weather locally
+    setWeather(getWeatherForCity('Luanda'));
 
-    // Fetch RAG documents count
-    fetch('/api/rag/documents')
-      .then(res => res.json())
-      .then(data => {
-        if (data.documents) {
-          setDocumentCount(data.documents.length);
-        }
-      })
-      .catch(err => console.error('Error loading RAG docs count:', err));
+    // Load RAG document count from localStorage
+    const docs = getRAGDocuments();
+    setDocumentCount(docs.length);
   }, []);
 
   const handleAskAgentFromCatalog = (promptText: string) => {
@@ -62,7 +50,13 @@ export default function App() {
           <RagManager onDocumentCountChange={setDocumentCount} />
         )}
 
-        {activeTab === 'angola' && <AngolaCulture />}
+        {activeTab === 'angola' && (
+          <AngolaCulture
+            weather={weather}
+            onSelectCityWeather={(city) => setWeather(getWeatherForCity(city))}
+            onAskAgent={handleAskAgentFromCatalog}
+          />
+        )}
 
         {activeTab === 'menu' && (
           <MenuCatalog onAskAgent={handleAskAgentFromCatalog} />

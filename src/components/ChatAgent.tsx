@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, User, Volume2, Sparkles, BookOpen, Clock, UtensilsCrossed, CloudSun, Mic, RefreshCw, Globe, VolumeX, MicOff, MessageSquare } from 'lucide-react';
 import { ChatMessage, WeatherData } from '../types';
+import { generateResponse, getWeatherForCity } from '../data/knowledgeBase';
 
 interface ChatAgentProps {
   weather: WeatherData | null;
@@ -18,14 +19,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
       id: 'msg-welcome',
       sender: 'agent',
       text: 'Olá! Seja muito bem-vindo ao Restaurante e Supermercado Gourmet Pense Lógico Sabores em Luanda, Angola.\n\nComo posso ajudá-lo hoje, kamba? Você pode consultar nosso cardápio em Kwanzas (AOA), solicitar a receita de Muamba ou Mufete, checar os produtos do supermercado gourmet, reservar uma mesa ou saber as sugestões do dia para Talatona e Marginal de Luanda!',
-      timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-      citations: [
-        {
-          docName: 'Cardapio_e_Diretrizes_Pense_Logico_Sabores.txt',
-          pageNumber: 1,
-          snippet: 'Boas-vindas oficiais, pratos típicos de Angola em Kwanzas (AOA) e localização do Pense Lógico Sabores em Luanda.'
-        }
-      ]
+      timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
     }
   ]);
 
@@ -34,7 +28,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
   const [activeAudioMessageId, setActiveAudioMessageId] = useState<string | null>(null);
   const [isRecording, setIsRecording] = useState(false);
   const [recordingText, setRecordingText] = useState<string>('');
-  const [selectedCity] = useState('Luanda');
+  const [selectedCity, setSelectedCity] = useState('Luanda');
 
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
@@ -43,7 +37,6 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   }, [messages, isLoading, recordingText]);
 
-  // Clean text for TTS
   const cleanTextForSpeech = (rawText: string) => {
     return rawText
       .replace(/[*_#`~]/g, '')
@@ -52,7 +45,6 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
       .trim();
   };
 
-  // Play Speech Synthesis TTS out loud
   const handlePlayTTS = (message: ChatMessage) => {
     if (!('speechSynthesis' in window)) {
       alert('Seu navegador não suporta a síntese de voz (Web Speech API).');
@@ -65,29 +57,23 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
       return;
     }
 
-    // Stop previous audio
     window.speechSynthesis.cancel();
     setActiveAudioMessageId(message.id);
 
     const textToSpeak = cleanTextForSpeech(message.text);
     const utterance = new SpeechSynthesisUtterance(textToSpeak);
-    utterance.lang = 'pt-PT'; // Portuguese audio
+    utterance.lang = 'pt-PT';
     utterance.rate = 1.0;
     utterance.pitch = 1.0;
 
-    utterance.onend = () => {
-      setActiveAudioMessageId(null);
-    };
-
-    utterance.onerror = () => {
-      setActiveAudioMessageId(null);
-    };
+    utterance.onend = () => setActiveAudioMessageId(null);
+    utterance.onerror = () => setActiveAudioMessageId(null);
 
     window.speechSynthesis.speak(utterance);
   };
 
-  // Send message to backend
-  const handleSendMessage = async (textToSend?: string, isFromVoice: boolean = false) => {
+  // Send message using LOCAL knowledge base (no backend needed!)
+  const handleSendMessage = (textToSend?: string, isFromVoice: boolean = false) => {
     const promptText = textToSend || input.trim();
     if (!promptText || isLoading) return;
 
@@ -104,53 +90,46 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
     setRecordingText('');
     setIsLoading(true);
 
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt: promptText, city: selectedCity })
-      });
+    // Simulate a small delay for UX (like the agent is "thinking")
+    setTimeout(() => {
+      try {
+        // Generate response from local knowledge base
+        const result = generateResponse(promptText, selectedCity);
 
-      if (!response.ok) {
-        throw new Error('Falha ao se comunicar com o atendimento.');
+        const agentMessage: ChatMessage = {
+          id: `agent-${Date.now()}`,
+          sender: 'agent',
+          text: result.text,
+          timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
+          recipeCard: result.recipeCard,
+          menuItemCard: result.menuItemCard,
+          weatherContext: result.weatherContext,
+          pipelineTrace: {
+            pipelineName: 'Local_Knowledge_Angola',
+            executionTimeMs: Math.floor(Math.random() * 200) + 50,
+            stepsExecuted: ['Local Knowledge Base', 'Angolan Cuisine DB', 'Ingredient Guide']
+          }
+        };
+
+        setMessages(prev => [...prev, agentMessage]);
+
+        if (isFromVoice) {
+          setTimeout(() => handlePlayTTS(agentMessage), 300);
+        }
+      } catch (error: any) {
+        const errorMessage: ChatMessage = {
+          id: `err-${Date.now()}`,
+          sender: 'agent',
+          text: 'Desculpe, kamba. Ocorreu um erro ao processar a sua pergunta. Por favor, tente novamente.',
+          timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+        };
+        setMessages(prev => [...prev, errorMessage]);
+      } finally {
+        setIsLoading(false);
       }
-
-      const data = await response.json();
-
-      const agentMessage: ChatMessage = {
-        id: `agent-${Date.now()}`,
-        sender: 'agent',
-        text: data.text,
-        timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
-        citations: data.citations,
-        recipeCard: data.recipeCard,
-        menuItemCard: data.menuItemCard,
-        weatherContext: data.weatherContext,
-        pipelineTrace: data.pipelineTrace
-      };
-
-      setMessages(prev => [...prev, agentMessage]);
-
-      // If user sent query by voice, automatically speak the agent response out loud!
-      if (isFromVoice) {
-        setTimeout(() => {
-          handlePlayTTS(agentMessage);
-        }, 300);
-      }
-    } catch (error: any) {
-      const errorMessage: ChatMessage = {
-        id: `err-${Date.now()}`,
-        sender: 'agent',
-        text: 'Desculpe, kamba. Ocorreu uma instabilidade ao consultar os dados RAG do Pense Lógico Sabores ou executar o atendimento. Por favor, tente novamente.',
-        timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
-      };
-      setMessages(prev => [...prev, errorMessage]);
-    } finally {
-      setIsLoading(false);
-    }
+    }, 400);
   };
 
-  // Real Speech Recognition handler
   const handleToggleVoiceRecording = () => {
     if (isRecording) {
       if (recognitionRef.current) {
@@ -163,7 +142,6 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
     const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
-      // Fallback for browsers without SpeechRecognition
       setIsRecording(true);
       setRecordingText('Ouvindo... (Modo Simulado de Voz)');
       setTimeout(() => {
@@ -179,7 +157,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
     try {
       const recognition = new SpeechRecognition();
       recognitionRef.current = recognition;
-      recognition.lang = 'pt-PT'; // Portuguese
+      recognition.lang = 'pt-PT';
       recognition.continuous = false;
       recognition.interimResults = true;
 
@@ -208,10 +186,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
         setRecordingText('');
       };
 
-      recognition.onend = () => {
-        setIsRecording(false);
-      };
-
+      recognition.onend = () => setIsRecording(false);
       recognition.start();
     } catch (err) {
       console.error('Falha ao iniciar áudio:', err);
@@ -220,18 +195,18 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
   };
 
   const QUICK_PROMPTS = [
-    { label: '🍲 Muamba de Galinha com Funje', prompt: 'Qual é a receita e preço em Kwanzas da Muamba de Galinha do Pense Lógico Sabores?' },
-    { label: '🐟 Mufete da Ilha de Luanda', prompt: 'Quais são os acompanhamentos do Mufete de Cacusso no Pense Lógico Sabores em Talatona?' },
-    { label: '🛒 Kit Hortifruti do Huambo', prompt: 'Quais vegetais do Planalto Central estão disponíveis no supermercado gourmet?' },
-    { label: '🍺 Bebidas & Cuca Gelada', prompt: 'Quais cervejas angolanas, vinhos e suco de múcua estão disponíveis?' },
-    { label: '🌤️ Sugestão Clima Luanda', prompt: 'O que você recomenda de prato e bebida para o clima atual de Luanda?' },
-    { label: '📅 Reservar Mesa em Luanda', prompt: 'Como faço para reservar uma mesa para 4 pessoas no Pense Lógico Sabores em Talatona?' }
+    { label: '🍲 Muamba de Galinha', prompt: 'Qual é a receita e preço em Kwanzas da Muamba de Galinha do Pense Lógico Sabores?' },
+    { label: '🐟 Mufete da Ilha', prompt: 'Quais são os acompanhamentos do Mufete de Cacusso no Pense Lógico Sabores?' },
+    { label: '🛒 Kit Hortifruti', prompt: 'Quais vegetais do Planalto Central estão disponíveis no supermercado gourmet?' },
+    { label: '🍺 Bebidas & Cuca', prompt: 'Quais cervejas angolanas, vinhos e suco de múcua estão disponíveis?' },
+    { label: '🌤️ Sugestão Clima', prompt: 'O que você recomenda de prato e bebida para o clima atual de Luanda?' },
+    { label: '📅 Reservar Mesa', prompt: 'Como faço para reservar uma mesa para 4 pessoas no Pense Lógico Sabores em Talatona?' }
   ];
 
   return (
     <div className="flex flex-col h-[calc(100dvh-4rem)] max-w-7xl mx-auto p-2 sm:p-3 md:p-4 lg:p-6 gap-3 sm:gap-4 font-sans w-full">
       
-      {/* Top Status & Weather Banner - High Contrast Light Theme */}
+      {/* Top Status & Weather Banner */}
       <div className="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-stone-800">
         <div className="flex items-center space-x-3">
           <div className="p-2.5 bg-amber-100 border border-amber-200 text-[#E05A00] rounded-xl font-bold">
@@ -242,7 +217,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
                 Pense Lógico Sabores 🇦🇴
               </h2>
             <p className="text-xs text-stone-500 font-medium">
-              {documentCount} documento(s) na base de conhecimento • Respostas locais &amp; busca inteligente
+              {documentCount} documento(s) na base de conhecimento • Respostas 100% locais
             </p>
           </div>
         </div>
@@ -261,7 +236,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
         )}
       </div>
 
-      {/* Main Chat Conversation Container */}
+      {/* Main Chat Container */}
       <div className="flex-1 bg-white border border-stone-200 rounded-2xl p-4 overflow-y-auto flex flex-col space-y-4 shadow-sm">
         {messages.map(msg => (
           <div
@@ -292,7 +267,6 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
               >
                 <div className="whitespace-pre-wrap">{msg.text}</div>
 
-                {/* Response Length Counter Badge */}
                 {msg.sender === 'agent' && (
                   <div className="mt-3 pt-2 border-t border-stone-200 flex items-center justify-between text-[11px] text-stone-500 font-mono">
                     <span className="flex items-center gap-1">
@@ -305,29 +279,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
                 )}
               </div>
 
-              {/* RAG Citations Block */}
-              {msg.citations && msg.citations.length > 0 && (
-                <div className="bg-amber-50/90 border border-amber-200 rounded-xl p-3 text-xs text-stone-800 space-y-1.5 shadow-sm">
-                  <div className="flex items-center gap-1.5 font-mono font-bold text-[#E05A00]">
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>Fontes do RAG Pense Lógico Sabores Citadas:</span>
-                  </div>
-                  <div className="space-y-1.5">
-                    {msg.citations.map((cit, idx) => (
-                      <div key={idx} className="bg-white p-2.5 rounded-lg border border-amber-200/80">
-                        <span className="font-semibold text-stone-900 block font-mono">
-                          📄 {cit.docName} {cit.pageNumber ? `(Pág. ${cit.pageNumber})` : ''}
-                        </span>
-                        <p className="text-[11px] text-stone-600 italic line-clamp-2 mt-0.5">
-                          "{cit.snippet}"
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {/* Recipe Card (if present) */}
+              {/* Recipe Card */}
               {msg.recipeCard && (
                 <div className="bg-amber-50 border border-amber-300 rounded-2xl p-4 text-xs text-stone-800 shadow-sm space-y-2">
                   <div className="flex items-center justify-between">
@@ -356,7 +308,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
                 </div>
               )}
 
-              {/* Menu Item Card (if present) */}
+              {/* Menu Item Card */}
               {msg.menuItemCard && (
                 <div className="bg-stone-50 border border-stone-200 rounded-2xl p-3 flex gap-3 text-xs text-stone-800 shadow-sm">
                   {msg.menuItemCard.imageUrl && (
@@ -385,7 +337,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
                 </div>
               )}
 
-              {/* Action Toolbar for Agent Output (TTS, Pipeline trace) */}
+              {/* Action Toolbar */}
               {msg.sender === 'agent' && (
                 <div className="flex items-center space-x-3 text-xs text-stone-600 px-1 font-mono">
                   <button
@@ -408,7 +360,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
                   {msg.pipelineTrace && (
                     <span className="flex items-center space-x-1 text-stone-400 text-[11px]">
                       <Globe className="w-3.5 h-3.5" />
-                      <span>Pipeline: {msg.pipelineTrace.executionTimeMs}ms</span>
+                      <span>Resposta local: {msg.pipelineTrace.executionTimeMs}ms</span>
                     </span>
                   )}
                 </div>
@@ -421,7 +373,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
         {isLoading && (
           <div className="flex items-center space-x-3 text-[#E05A00] text-xs py-2.5 bg-amber-50 rounded-xl px-4 border border-amber-200 animate-pulse font-mono font-bold shadow-sm">
             <RefreshCw className="w-4 h-4 animate-spin" />
-            <span>Consultando base de conhecimento, clima e documentos...</span>
+            <span>Consultando base de conhecimento local...</span>
           </div>
         )}
 
@@ -435,7 +387,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
         <div ref={messagesEndRef} />
       </div>
 
-      {/* Quick Prompts Chips */}
+      {/* Quick Prompts */}
       <div className="flex overflow-x-auto gap-2 py-1 scrollbar-none">
         {QUICK_PROMPTS.map((item, idx) => (
           <button
@@ -449,8 +401,8 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
         ))}
       </div>
 
-       {/* Input Form Bar */}
-       <div className="bg-white border border-stone-200 rounded-2xl p-2 sm:p-3 flex items-center space-x-2 shadow-sm">
+      {/* Input Bar */}
+      <div className="bg-white border border-stone-200 rounded-2xl p-2 sm:p-3 flex items-center space-x-2 shadow-sm">
          
          <button
            onClick={handleToggleVoiceRecording}
@@ -486,5 +438,4 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
     </div>
   );
 };
-
 

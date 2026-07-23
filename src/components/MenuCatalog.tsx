@@ -1,22 +1,16 @@
 import React, { useState, useEffect } from 'react';
 import { Utensils, Tag, Sparkles, AlertCircle, MessageSquare, Clock, Filter } from 'lucide-react';
 import { MenuItem } from '../types';
+import { INITIAL_MENU } from '../data/knowledgeBase';
 
 interface MenuCatalogProps {
   onAskAgent: (prompt: string) => void;
 }
 
 export const MenuCatalog: React.FC<MenuCatalogProps> = ({ onAskAgent }) => {
-  const [items, setItems] = useState<MenuItem[]>([]);
+  const [items] = useState<MenuItem[]>(INITIAL_MENU);
   const [activeCategory, setActiveCategory] = useState<string>('todos');
   const [activeDietary, setActiveDietary] = useState<string>('todos');
-
-  useEffect(() => {
-    fetch('/api/db/menu')
-      .then(res => res.json())
-      .then(data => setItems(data))
-      .catch(err => console.error('Error fetching menu items:', err));
-  }, []);
 
   const categories = [
     { id: 'todos', label: 'Todos os Itens 🇦🇴' },
@@ -62,7 +56,6 @@ export const MenuCatalog: React.FC<MenuCatalogProps> = ({ onAskAgent }) => {
 
       {/* Category Tabs & Dietary Filter Bar */}
       <div className="space-y-3">
-        {/* Category Tabs */}
         <div className="flex overflow-x-auto space-x-2 pb-2 scrollbar-none font-mono">
           {categories.map(cat => (
             <button
@@ -79,7 +72,6 @@ export const MenuCatalog: React.FC<MenuCatalogProps> = ({ onAskAgent }) => {
           ))}
         </div>
 
-        {/* Dietary Filters */}
         <div className="flex items-center space-x-2 overflow-x-auto text-xs pb-1 scrollbar-none font-mono">
           <span className="text-stone-500 flex items-center gap-1 font-semibold shrink-0">
             <Filter className="w-3.5 h-3.5 text-[#E05A00]" /> Filtrar:
@@ -108,7 +100,6 @@ export const MenuCatalog: React.FC<MenuCatalogProps> = ({ onAskAgent }) => {
             className="bg-white border border-stone-200 hover:border-amber-400 rounded-2xl overflow-hidden flex flex-col justify-between transition-all group shadow-sm hover:shadow-md"
           >
             <div>
-              {/* Image & Badges */}
               {item.imageUrl && (
                 <div className="relative h-48 overflow-hidden bg-stone-100">
                   <img
@@ -131,7 +122,6 @@ export const MenuCatalog: React.FC<MenuCatalogProps> = ({ onAskAgent }) => {
                 </div>
               )}
 
-              {/* Card Body */}
               <div className="p-5 space-y-3">
                 <div className="flex justify-between items-start gap-2">
                   <h3 className="font-extrabold text-stone-900 text-base group-hover:text-[#E05A00] transition-colors">
@@ -146,34 +136,25 @@ export const MenuCatalog: React.FC<MenuCatalogProps> = ({ onAskAgent }) => {
                   {item.description}
                 </p>
 
-                {/* Promotion Details */}
                 {item.promotionDetails && (
                   <div className="bg-rose-50 border border-rose-200 p-2 rounded-xl text-[11px] text-rose-700 font-mono font-semibold">
                     {item.promotionDetails}
                   </div>
                 )}
 
-                {/* Dietary Tags */}
                 <div className="flex flex-wrap gap-1 font-mono">
                   {item.dietary.map((d, idx) => (
-                    <span
-                      key={idx}
-                      className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] px-2 py-0.5 rounded-full font-bold"
-                    >
+                    <span key={idx} className="bg-emerald-50 text-emerald-800 border border-emerald-200 text-[10px] px-2 py-0.5 rounded-full font-bold">
                       {d.replace('_', ' ')}
                     </span>
                   ))}
                   {item.allergens.map((a, idx) => (
-                    <span
-                      key={idx}
-                      className="bg-amber-50 text-[#E05A00] border border-amber-200 text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1"
-                    >
+                    <span key={idx} className="bg-amber-50 text-[#E05A00] border border-amber-200 text-[10px] px-2 py-0.5 rounded-full font-bold flex items-center gap-1">
                       <AlertCircle className="w-2.5 h-2.5" /> {a}
                     </span>
                   ))}
                 </div>
 
-                {/* Pairing Note */}
                 {item.pairing && (
                   <div className="text-[11px] text-stone-600 border-t border-stone-100 pt-2 font-mono">
                     <strong className="text-[#E05A00]">🍷 Harmonização:</strong> {item.pairing}
@@ -182,7 +163,6 @@ export const MenuCatalog: React.FC<MenuCatalogProps> = ({ onAskAgent }) => {
               </div>
             </div>
 
-            {/* Action Footer */}
             <div className="p-4 bg-stone-50 border-t border-stone-200 flex items-center justify-between font-mono">
               {item.prepTimeMinutes && (
                 <span className="text-[11px] text-stone-500 flex items-center gap-1 font-semibold">

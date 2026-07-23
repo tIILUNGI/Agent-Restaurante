@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Upload, FileText, Trash2, Search, Sparkles, CheckCircle2, AlertCircle, RefreshCw, FileCheck, Database } from 'lucide-react';
 import { RAGDocument, DocumentChunk } from '../types';
+import { getRAGDocuments, addRAGDocument, deleteRAGDocument, searchRAGChunks } from '../data/knowledgeBase';
 
 interface RagManagerProps {
   onDocumentCountChange: (count: number) => void;
@@ -14,21 +15,14 @@ export const RagManager: React.FC<RagManagerProps> = ({ onDocumentCountChange })
   const [selectedDocForPreview, setSelectedDocForPreview] = useState<RAGDocument | null>(null);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
 
-  const fetchDocuments = async () => {
-    try {
-      const res = await fetch('/api/rag/documents');
-      const data = await res.json();
-      if (data.documents) {
-        setDocuments(data.documents);
-        onDocumentCountChange(data.documents.length);
-      }
-    } catch (e) {
-      console.error('Error fetching RAG documents:', e);
-    }
+  const loadDocuments = () => {
+    const docs = getRAGDocuments();
+    setDocuments(docs);
+    onDocumentCountChange(docs.length);
   };
 
   useEffect(() => {
-    fetchDocuments();
+    loadDocuments();
   }, []);
 
   const handleFileUpload = async (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -36,63 +30,53 @@ export const RagManager: React.FC<RagManagerProps> = ({ onDocumentCountChange })
     if (!files || files.length === 0) return;
 
     const file = files[0];
-    const formData = new FormData();
-    formData.append('file', file);
-
     setIsUploading(true);
     setNotification(null);
 
     try {
-      const res = await fetch('/api/rag/upload', {
-        method: 'POST',
-        body: formData
-      });
+      const text = await file.text();
+      const newDoc: RAGDocument = {
+        id: `doc-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
+        name: file.name,
+        type: file.name.endsWith('.pdf') ? 'pdf' : file.name.endsWith('.docx') ? 'docx' : file.name.endsWith('.xlsx') ? 'xlsx' : 'txt',
+        size: file.size,
+        uploadDate: new Date().toLocaleDateString('pt-BR'),
+        chunksCount: Math.ceil(text.length / 500),
+        content: text,
+        chunks: [
+          {
+            id: `chunk-${Date.now()}`,
+            docId: `doc-${Date.now()}`,
+            docName: file.name,
+            pageNumber: 1,
+            text: text.substring(0, 500),
+            tokensCount: Math.round(text.length / 4)
+          }
+        ],
+        isPreloaded: false
+      };
 
-      const data = await res.json();
-      if (res.ok) {
-        setNotification({ type: 'success', message: `Documento "${file.name}" indexado no RAG com sucesso!` });
-        await fetchDocuments();
-      } else {
-        setNotification({ type: 'error', message: data.error || 'Erro ao enviar arquivo.' });
-      }
+      addRAGDocument(newDoc);
+      setNotification({ type: 'success', message: `Documento "${file.name}" indexado localmente com sucesso!` });
+      loadDocuments();
     } catch (e: any) {
-      setNotification({ type: 'error', message: 'Erro de rede ao enviar arquivo para o servidor RAG.' });
+      setNotification({ type: 'error', message: 'Erro ao processar arquivo. Tente novamente.' });
     } finally {
       setIsUploading(false);
     }
   };
 
-  const handleDeleteDocument = async (id: string) => {
-    try {
-      const res = await fetch(`/api/rag/documents/${id}`, { method: 'DELETE' });
-      if (res.ok) {
-        setNotification({ type: 'success', message: 'Documento removido da base RAG.' });
-        await fetchDocuments();
-        if (selectedDocForPreview?.id === id) setSelectedDocForPreview(null);
-      }
-    } catch (e) {
-      console.error('Error deleting document:', e);
-    }
+  const handleDeleteDocument = (id: string) => {
+    deleteRAGDocument(id);
+    setNotification({ type: 'success', message: 'Documento removido da base RAG.' });
+    loadDocuments();
+    if (selectedDocForPreview?.id === id) setSelectedDocForPreview(null);
   };
 
   const handleSemanticSearch = () => {
     if (!searchQuery.trim()) return;
-
-    const queryTerms = searchQuery.toLowerCase().split(/\s+/);
-    const matchedChunks: DocumentChunk[] = [];
-
-    documents.forEach(doc => {
-      if (doc.chunks) {
-        doc.chunks.forEach(chunk => {
-          const text = chunk.text.toLowerCase();
-          if (queryTerms.some(term => text.includes(term))) {
-            matchedChunks.push(chunk);
-          }
-        });
-      }
-    });
-
-    setSearchResultChunks(matchedChunks);
+    const results = searchRAGChunks(searchQuery);
+    setSearchResultChunks(results);
   };
 
   const totalChunks = documents.reduce((sum, doc) => sum + (doc.chunksCount || 0), 0);
@@ -105,15 +89,14 @@ export const RagManager: React.FC<RagManagerProps> = ({ onDocumentCountChange })
         <div>
           <div className="flex items-center space-x-2 text-[#E05A00] text-xs font-mono font-bold mb-1 uppercase tracking-wider">
             <Sparkles className="w-4 h-4" />
-            <span>RAG Vector Storage & Document Intelligence</span>
+            <span>Base de Conhecimento Local</span>
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-stone-900">Base de Conhecimento RAG - Pense Lógico Sabores 🇦🇴</h1>
           <p className="text-xs sm:text-sm text-stone-600 mt-1 max-w-2xl font-sans">
-            Envie manuais de restaurante, tabelas em Kwanzas (AOA), cardápios de Luanda e receitas de Angola para alimentar a base de conhecimento com busca semântica de alta precisão.
+            Documentos armazenados localmente no navegador. Envie manuais de restaurante, tabelas em Kwanzas (AOA), cardápios de Luanda e receitas de Angola.
           </p>
         </div>
 
-        {/* Index Metrics */}
         <div className="flex items-center gap-3 w-full md:w-auto font-mono">
           <div className="bg-amber-50 border border-amber-200 p-3.5 rounded-xl text-center flex-1 md:w-32">
             <span className="block text-xl font-extrabold text-[#E05A00]">{documents.length}</span>
@@ -121,7 +104,7 @@ export const RagManager: React.FC<RagManagerProps> = ({ onDocumentCountChange })
           </div>
           <div className="bg-emerald-50 border border-emerald-200 p-3.5 rounded-xl text-center flex-1 md:w-32">
             <span className="block text-xl font-extrabold text-emerald-800">{totalChunks}</span>
-            <span className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Vetores/Chunks</span>
+            <span className="text-[10px] text-emerald-700 font-bold uppercase tracking-wider">Chunks</span>
           </div>
         </div>
       </div>
@@ -140,15 +123,14 @@ export const RagManager: React.FC<RagManagerProps> = ({ onDocumentCountChange })
         </div>
       )}
 
-      {/* Grid: Upload & Search Left, Document List Right */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         
-        {/* File Upload Box */}
+        {/* File Upload & Search */}
         <div className="lg:col-span-1 space-y-6">
           <div className="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-4">
             <h3 className="font-extrabold text-stone-900 text-sm uppercase tracking-wider font-mono flex items-center gap-2">
               <Upload className="w-4 h-4 text-[#E05A00]" />
-              Upload de Documento RAG
+              Upload de Documento
             </h3>
 
             <div className="border-2 border-dashed border-stone-300 hover:border-[#E05A00] rounded-2xl p-6 text-center transition-all bg-amber-50/40">
@@ -168,25 +150,25 @@ export const RagManager: React.FC<RagManagerProps> = ({ onDocumentCountChange })
                   {isUploading ? <RefreshCw className="w-6 h-6 animate-spin" /> : <FileText className="w-6 h-6" />}
                 </div>
                 <span className="text-sm font-bold text-stone-900">
-                  {isUploading ? 'Processando e Indexando...' : 'Clique para selecionar arquivo'}
+                  {isUploading ? 'Processando...' : 'Clique para selecionar arquivo'}
                 </span>
                 <span className="text-xs text-stone-500 font-mono">
-                  Suporta PDF, Word, Excel, CSV, TXT e JSON
+                  TXT, CSV, JSON (armazenado localmente)
                 </span>
               </label>
             </div>
 
             <div className="bg-amber-50 p-3.5 rounded-xl border border-amber-200 text-xs text-stone-700 space-y-1">
-              <strong className="text-[#E05A00] font-mono block mb-1">💡 Dica Pense Lógico Sabores Angola:</strong>
-              <p className="leading-relaxed">Envie manuais de receitas, tabelas de preços em Kwanzas, inventários do supermercado gourmet ou diretrizes do restaurante Pense Lógico Sabores em Talatona.</p>
+              <strong className="text-[#E05A00] font-mono block mb-1">💡 Dica:</strong>
+              <p className="leading-relaxed">Envie manuais de receitas, tabelas de preços em Kwanzas, ou diretrizes do restaurante. Os documentos ficam salvos no seu navegador (localStorage).</p>
             </div>
           </div>
 
-          {/* RAG Semantic Search Test Sandbox */}
+          {/* RAG Semantic Search */}
           <div className="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-4">
             <h3 className="font-extrabold text-stone-900 text-xs uppercase tracking-wider font-mono flex items-center gap-2">
               <Search className="w-4 h-4 text-[#E05A00]" />
-              Testar Busca Semântica RAG
+              Busca Semântica RAG
             </h3>
 
             <div className="flex gap-2">
@@ -194,8 +176,9 @@ export const RagManager: React.FC<RagManagerProps> = ({ onDocumentCountChange })
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Ex: Muamba, Kwanzas, Talatona, Funje..."
+                placeholder="Ex: Muamba, Kwanzas, Talatona..."
                 className="flex-1 bg-stone-50 border border-stone-200 rounded-xl px-3 py-2 text-xs text-stone-900 placeholder-stone-400 focus:outline-none focus:border-[#E05A00] font-mono"
+                onKeyDown={e => e.key === 'Enter' && handleSemanticSearch()}
               />
               <button
                 onClick={handleSemanticSearch}
@@ -223,7 +206,7 @@ export const RagManager: React.FC<RagManagerProps> = ({ onDocumentCountChange })
           </div>
         </div>
 
-        {/* Documents List & Chunk Viewer */}
+        {/* Documents List */}
         <div className="lg:col-span-2 space-y-6">
           <div className="bg-white border border-stone-200 rounded-2xl p-5 shadow-sm space-y-4">
             <h3 className="font-extrabold text-stone-900 text-sm uppercase tracking-wider font-mono flex items-center gap-2">
@@ -249,7 +232,7 @@ export const RagManager: React.FC<RagManagerProps> = ({ onDocumentCountChange })
                       <div>
                         <div className="flex items-center space-x-2">
                           <h4 className="font-extrabold text-stone-900 text-sm">{doc.name}</h4>
-                          {doc.isPreloaded && (
+                          {(doc as any).isPreloaded && (
                             <span className="text-[10px] font-mono bg-amber-100 text-[#E05A00] border border-amber-300 px-2 py-0.2 rounded-full font-bold">
                               Pré-carregado 🇦🇴
                             </span>
@@ -286,13 +269,13 @@ export const RagManager: React.FC<RagManagerProps> = ({ onDocumentCountChange })
             )}
           </div>
 
-          {/* Document Content Modal / Inspector */}
+          {/* Document Content Preview */}
           {selectedDocForPreview && (
             <div className="bg-white border border-amber-300 rounded-2xl p-5 shadow-md space-y-3">
               <div className="flex items-center justify-between border-b border-stone-200 pb-3">
                 <h4 className="font-extrabold text-[#E05A00] text-sm font-mono flex items-center gap-2">
                   <FileText className="w-4 h-4" />
-                  Inspeção do Documento: {selectedDocForPreview.name}
+                  Inspeção: {selectedDocForPreview.name}
                 </h4>
                 <button
                   onClick={() => setSelectedDocForPreview(null)}
