@@ -1,0 +1,6 @@
+{
+  "name": "Pense Lógico Sabores - Restaurante & Supermercado",
+  "description": "Agente de IA do Restaurante & Supermercado Gourmet Pense Lógico Sabores em Angola (Luanda), em Kwanzas (AOA), RAG de Documentos e Atendimento por Voz.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
