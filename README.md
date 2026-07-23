@@ -1,5 +1,3 @@
-<div align="center">
-
 # 🍽️ Pense Lógico Sabores - Restaurante & Supermercado Gourmet
 
 **🚀 Sistema completo para Restaurante e Supermercado Gourmet em Luanda, Angola — Voz & TTS + Kwanzas (AOA) + Atendimento Inteligente**
@@ -173,11 +171,34 @@ docker run -p 3000:3000 -e GEMINI_API_KEY=seu_api_key pense-logico-sabores
 
 | Funcionalidade | Teste |
 | :--- | :--- |
-| Chat | Perguntar "Qual o preço da Muamba de Galinha?" |
+| Chat | "Qual o preço da Muamba de Galinha?" |
 | Voz (STT & TTS) | Clicar no microfone, falar a pergunta e ouvir a resposta |
 | Upload RAG | Enviar PDF/TXT de receitas e fazer busca semântica |
 | Cardápio | Filtrar pratos sem glúten e ver preços em Kwanzas (AOA) |
 | Reservas | Preencher formulário e visualizar confirmação na tabela |
+
+### Exemplos de perguntas e respostas do atendimento (Culinária Angolana)
+
+| Pergunta | Resposta |
+| :--- | :--- |
+| **"Me ajuda com uma receita de Muamba de Galinha?"** | A Muamba tradicional leva galinha, dendém, quiabo, cebola, alho e gindo. O acompanhamento clássico é funje de mandioca. O tempo de preparo é de cerca de 45 minutos para 4 pessoas. |
+| **"Onde posso encontrar tomate fresco em Luanda?"** | O melhor tomate fresco de rama está disponível no nosso Supermercado Gourmet do Huambo, no Mercado do Kinaxixe e nos mercados municipais de Talatona e Maianga. |
+| **"Tem receitas para veganos?"** | Sim! Temos Feijão de Óleo de Palma Vegano, Mufete Vegano de Feijão com Abacate, Salada Tropical de Cabinda e Arroz de Coco com Camarão (podendo substituir o camarão por legumes grelhados). |
+| **"Quanto tempo demora o prato Mufete de Cacusso?"** | O tempo de preparo do Mufete é de cerca de 25 minutos. O peixe cacusso grelhado na brasa fica pronto mais rápido e o acompanhamento é preparado simultaneamente. |
+| **"O que é Kissangua?"** | Kissangua é uma bebida tradicional angolana fermentada de milho, refrescante e nutritiva. É servida gelada, muitas vezes com um toque de amendoim torrado. |
+| **"Quais ingredientes tipicamente angolanos posso usar?"** | Os ingredientes mais tradicionais são: Óleo de Palma (Dendém), Gindo, Quiabo, Funje de Mandioca, Múcua (fruto do baobá), Banana Pão, Cacusso, Carne Seca e Feijão Preto. |
+| **"Tem prato sem glúten para pessoa celíaca?"** | Sim. A Muamba de Galinha, Mufete de Cacusso, Caldeirada de Cabrito, Calulu e Kizaka são naturalmente sem glúten, pois usam mandioca e milho no lugar de trigo. |
+| **"Qual a diferença entre Muamba e Calulu?"** | A Muamba é preparada com galinha, dendém e quiabo, de sabor mais encorpado e oleoso. O Calulu usa peixe seco e camarão, com base de quiabo e berinjela, de sabor mais acentuado e fresco. |
+| **"Posso acompanhar a Caldeirada com que bebida?"** | A Caldeirada de Cabrito harmoniza perfeitamente com Vinho Tinto Reserva (Alentejano ou Dão), Cerveja Cuca ou Licor de Múcua. |
+| **"Onde comprar kizaka fresca em Luanda?"** | Kizaka fresca pode ser encontrada no Mercado do Kinaxixe, Mercado da Maianga, Supermercado Kero e diretamente nos fornecedores do Huambo que abastecem o nosso Supermercado Gourmet. |
+| **"Me passa dica para fazer um molho de cebola gostoso?"** | Corte cebola roxa em cubos bem pequenos, misture com gindo picado, azeite, vinagre, sumo de limão e sal. Deixe descansar por 10 minutos. É o molho clássico do Mufete. |
+| **"Tem receita de bolo típico angolano?"** | Temos o Bolo de Fuba de Mandioca com Múcua, que é doce, fofo e feito com ingredientes locais. O tempo de preparo é de 25 minutos. Serve 8 pessoas. |
+| **"Quais pratos angolanos vocês servem?"** | Servimos pratos típicos como Muamba de Galinha (Kz 14.500), Mufete de Cacusso (Kz 16.500), Caldeirada de Cabrito (Kz 18.500), Calulu de Peixe (Kz 17.500), Kizaka (Kz 13.500), Feijão de Óleo de Palma (Kz 11.000) e Arroz de Coco com Camarão (Kz 19.000). |
+| **"Que peixe grelhado tem no cardápio?"** | Temos o Mufete de Cacusso Grelhado (Kz 16.500) — peixe cacusso fresco grelhado na brasa com feijão de óleo de palma, banana pão assada e molho de cebola. Também temos o Choco Grelhado de Benguela com ginguba (Kz 12.000). |
+| **"Como fazer cabrito assado angolano?"** | A nossa Caldeirada de Cabrito da Huíla é feita com cabrito marinado em vinho tinto, alho, louro, pimentão e batata doce, cozinhado lentamente por 40 minutos. Preço: Kz 18.500 AOA. |
+| **"Onde comprar óleo de palma em Luanda?"** | O óleo de palma (dendém) pode ser encontrado no Supermercado Kero, Shoprite, Supermercado Pão de Açúcar e no nosso Supermercado Gourmet Pense Lógico Sabores. |
+| **"Tens receita de canja de galinha?"** | Sim! A Canja de Galinha Tradicional Angolana leva galinha caipira, arroz, cenoura, coentros e um toque de gingo. Tempo de preparo: 50 minutos. Preço: Kz 6.500 AOA. |
+| **"Que bebida acompanha bem a Muamba?"** | A Muamba de Galinha harmoniza perfeitamente com Cerveja Cuca bem gelada ou Suco Natural de Múcua — as bebidas mais tradicionais de Angola! |
 
 ---
 
