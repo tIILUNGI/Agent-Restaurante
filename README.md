@@ -88,6 +88,12 @@ graph TD
 
 ---
 
+## 🌐 Aplicação Online
+
+A aplicação está disponível online no Netlify: **[https://culiagente.netlify.app/](https://culiagente.netlify.app/)**
+
+---
+
 ## 💻 Como Rodar Localmente
 
 ### Pré-requisitos
@@ -104,38 +110,30 @@ cd supermercado-assistent
 # 2. Instale as dependências
 npm install
 
-# 3. Configure as variáveis de ambiente em .env
-cp .env.example .env
-
-# 4. Execute o servidor de desenvolvimento
+# 3. Execute o servidor de desenvolvimento
 npm run dev
 ```
 
-Acesse no seu navegador: **http://localhost:3000**
+Acesse no seu navegador: **http://localhost:5173**
 
 ---
 
-## 🚢 Deploy no Netlify / Cloud Run
+## 🚢 Deploy
 
-### Opção 1: Deploy com Docker (Recomendado)
+A aplicação é **100% frontend** e pode ser publicada em qualquer serviço de hospedagem estática:
+
+### Deploy no Netlify (recomendado)
+
+1. Conecte o repositório no Netlify
+2. **Build Command:** `npm run build`
+3. **Publish Directory:** `dist`
+
+### Ou faça deploy manual
 
 ```bash
-# Build da imagem Docker
-docker build -t pense-logico-sabores .
-
-# Teste local
-docker run -p 3000:3000 -e GEMINI_API_KEY=seu_api_key pense-logico-sabores
+npm run build
+# Envie a pasta "dist" para qualquer servidor estático
 ```
-
-### Opção 2: Deploy direto no Netlify / Cloud Run
-
-1. **Conecte o repositório** na sua plataforma de hospedagem:
-   - Conecte o repositório no Netlify ou GCP Cloud Run
-2. **Configuração de Build**:
-   - Build Command: `npm run build`
-   - Output Directory: `dist`
-3. **Variáveis de Ambiente**:
-    - `PORT` — Porta do servidor (opcional, padrão 3000)
 
 ---
 
