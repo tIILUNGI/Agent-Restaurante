@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Send, Bot, User, Volume2, Sparkles, BookOpen, Clock, UtensilsCrossed, CloudSun, Mic, RefreshCw, Globe, VolumeX, MicOff } from 'lucide-react';
+import { Send, User, Volume2, Sparkles, BookOpen, Clock, UtensilsCrossed, CloudSun, Mic, RefreshCw, Globe, VolumeX, MicOff, MessageSquare } from 'lucide-react';
 import { ChatMessage, WeatherData } from '../types';
 
 interface ChatAgentProps {
@@ -17,7 +17,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
     {
       id: 'msg-welcome',
       sender: 'agent',
-      text: 'Olá! Seja muito bem-vindo ao Restaurante e Supermercado Gourmet Pense Lógico Sabores em Luanda, Angola. Sou seu assistente de Inteligência Artificial.\n\nComo posso ajudá-lo hoje, kamba? Você pode consultar nosso cardápio em Kwanzas (AOA), solicitar a receita de Muamba ou Mufete, checar os produtos do supermercado gourmet ou reservar uma mesa para Talatona ou Marginal de Luanda!',
+      text: 'Olá! Seja muito bem-vindo ao Restaurante e Supermercado Gourmet Pense Lógico Sabores em Luanda, Angola.\n\nComo posso ajudá-lo hoje, kamba? Você pode consultar nosso cardápio em Kwanzas (AOA), solicitar a receita de Muamba ou Mufete, checar os produtos do supermercado gourmet, reservar uma mesa ou saber as sugestões do dia para Talatona e Marginal de Luanda!',
       timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }),
       citations: [
         {
@@ -86,7 +86,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
     window.speechSynthesis.speak(utterance);
   };
 
-  // Send message to Gemini / RAG backend
+  // Send message to backend
   const handleSendMessage = async (textToSend?: string, isFromVoice: boolean = false) => {
     const promptText = textToSend || input.trim();
     if (!promptText || isLoading) return;
@@ -112,7 +112,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
       });
 
       if (!response.ok) {
-        throw new Error('Falha ao se comunicar com o agente de IA.');
+        throw new Error('Falha ao se comunicar com o atendimento.');
       }
 
       const data = await response.json();
@@ -141,7 +141,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
       const errorMessage: ChatMessage = {
         id: `err-${Date.now()}`,
         sender: 'agent',
-        text: 'Desculpe, kamba. Ocorreu uma instabilidade ao consultar os dados RAG do Pense Lógico Sabores ou executar o agente. Por favor, tente novamente.',
+        text: 'Desculpe, kamba. Ocorreu uma instabilidade ao consultar os dados RAG do Pense Lógico Sabores ou executar o atendimento. Por favor, tente novamente.',
         timestamp: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
       };
       setMessages(prev => [...prev, errorMessage]);
@@ -229,7 +229,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
   ];
 
   return (
-    <div className="flex flex-col h-[calc(100vh-4rem)] max-w-7xl mx-auto p-3 sm:p-6 gap-4 font-sans">
+    <div className="flex flex-col h-[calc(100dvh-4rem)] max-w-7xl mx-auto p-2 sm:p-3 md:p-4 lg:p-6 gap-3 sm:gap-4 font-sans w-full">
       
       {/* Top Status & Weather Banner - High Contrast Light Theme */}
       <div className="bg-white border border-stone-200 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3 text-stone-800">
@@ -238,15 +238,11 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
             <Sparkles className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="font-extrabold text-stone-900 text-sm sm:text-base flex items-center gap-2">
-              Pense Lógico Sabores 🇦🇴 (Gemini 3.6 Flash)
-              <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse mr-1.5"></span>
-                RAG Angola Ativo
-              </span>
-            </h2>
+              <h2 className="font-extrabold text-stone-900 text-sm sm:text-base">
+                Pense Lógico Sabores 🇦🇴
+              </h2>
             <p className="text-xs text-stone-500 font-medium">
-              {documentCount} documento(s) indexado(s) em Kwanzas (AOA) • Voz & Síntese TTS Ativa
+              {documentCount} documento(s) na base de conhecimento • Respostas locais &amp; busca inteligente
             </p>
           </div>
         </div>
@@ -282,7 +278,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
                   : 'bg-amber-100 border border-amber-300 text-[#E05A00]'
               }`}
             >
-              {msg.sender === 'user' ? <User className="w-5 h-5" /> : <Bot className="w-5 h-5" />}
+              {msg.sender === 'user' ? <User className="w-5 h-5" /> : <MessageSquare className="w-5 h-5" />}
             </div>
 
             {/* Content Bubble */}
@@ -404,7 +400,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
                     ) : (
                       <>
                         <Volume2 className="w-3.5 h-3.5 text-[#E05A00]" />
-                        <span>Ouvir agente (Falar)</span>
+                        <span>Ouvir resposta</span>
                       </>
                     )}
                   </button>
@@ -425,7 +421,7 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
         {isLoading && (
           <div className="flex items-center space-x-3 text-[#E05A00] text-xs py-2.5 bg-amber-50 rounded-xl px-4 border border-amber-200 animate-pulse font-mono font-bold shadow-sm">
             <RefreshCw className="w-4 h-4 animate-spin" />
-            <span>Consultando RAG Pense Lógico Sabores, Clima de Luanda & Gemini...</span>
+            <span>Consultando base de conhecimento, clima e documentos...</span>
           </div>
         )}
 
@@ -453,21 +449,21 @@ export const ChatAgent: React.FC<ChatAgentProps> = ({
         ))}
       </div>
 
-      {/* Input Form Bar */}
-      <div className="bg-white border border-stone-200 rounded-2xl p-2 sm:p-3 flex items-center space-x-2 shadow-sm">
-        
-        <button
-          onClick={handleToggleVoiceRecording}
-          disabled={isLoading}
-          title={isRecording ? 'Parar gravação de áudio' : 'Gravar áudio / Falar com o agente'}
-          className={`p-2.5 rounded-xl border transition-all ${
-            isRecording
-              ? 'bg-red-500 text-white border-red-600 animate-pulse shadow-md'
-              : 'bg-stone-100 border-stone-200 text-stone-700 hover:text-[#E05A00] hover:bg-amber-50 hover:border-amber-300'
-          }`}
-        >
-          {isRecording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
-        </button>
+       {/* Input Form Bar */}
+       <div className="bg-white border border-stone-200 rounded-2xl p-2 sm:p-3 flex items-center space-x-2 shadow-sm">
+         
+         <button
+           onClick={handleToggleVoiceRecording}
+           disabled={isLoading}
+           title={isRecording ? 'Parar gravação de áudio' : 'Gravar áudio / Falar com o atendente'}
+           className={`p-2.5 rounded-xl border transition-all ${
+             isRecording
+               ? 'bg-red-500 text-white border-red-600 animate-pulse shadow-md'
+               : 'bg-stone-100 border-stone-200 text-stone-700 hover:text-[#E05A00] hover:bg-amber-50 hover:border-amber-300'
+           }`}
+         >
+           {isRecording ? <MicOff className="w-5 h-5" /> : <Mic className="w-5 h-5" />}
+         </button>
 
         <input
           type="text"

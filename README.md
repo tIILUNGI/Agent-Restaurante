@@ -1,8 +1,8 @@
 <div align="center">
 
-# 🍽️ Pense Lógico Sabores - Assistente Virtual & Gastronomia Gourmet
+# 🍽️ Pense Lógico Sabores - Restaurante & Supermercado Gourmet
 
-**🚀 Assistente Inteligente e Sistema RAG para Restaurante e Supermercado Gourmet em Luanda, Angola — Gemini 3.6 Flash + Voz & TTS + Kwanzas (AOA)**
+**🚀 Sistema completo para Restaurante e Supermercado Gourmet em Luanda, Angola — Voz & TTS + Kwanzas (AOA) + Atendimento Inteligente**
 
 [Funcionalidades](#-funcionalidades) • [Arquitetura](#️-arquitetura) • [Como Rodar](#-como-rodar-localmente) • [Deploy](#-deploy-no-netlify) • [FAQ](#-faq)
 
@@ -10,7 +10,7 @@
 
 ## 📋 O que é?
 
-O **Pense Lógico Sabores** é um sistema completo para Restaurante e Supermercado Gourmet localizado em Luanda (Talatona, Baixa de Luanda e Miramar), Angola. O sistema combina atendimento ao cliente por Inteligência Artificial com **Gemini 3.6 Flash**, busca semântica em base de documentos RAG (PDF/CSV/Word), interação por comando de voz e síntese de voz (TTS), catálogo de produtos/pratos em Kwanzas (AOA) e módulo de agendamento de reservas online.
+O **Pense Lógico Sabores** é um sistema completo para Restaurante e Supermercado Gourmet localizado em Luanda (Talatona, Baixa de Luanda e Miramar), Angola. O sistema combina atendimento ao cliente, busca semântica em base de documentos RAG (PDF/CSV/Word), interação por comando de voz e síntese de voz (TTS), catálogo de produtos/pratos em Kwanzas (AOA) e módulo de agendamento de reservas online.
 
 > **Desenvolvido por:** Ebenézer Vilola 🇦🇴
 
@@ -35,7 +35,6 @@ O **Pense Lógico Sabores** é um sistema completo para Restaurante e Supermerca
 ![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)
 ![TailwindCSS](https://img.shields.io/badge/TailwindCSS-3.4-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)
 ![Node.js](https://img.shields.io/badge/Node.js-Express-339933?style=for-the-badge&logo=node.js&logoColor=white)
-![Gemini AI](https://img.shields.io/badge/Gemini_3.6-Flash-8E44AD?style=for-the-badge&logo=google&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
 
 </div>
@@ -50,11 +49,10 @@ graph TD
     B --> C[🎙️ Reconhecimento de Voz STT]
     B --> D[📄 Motor RAG & Base de Documentos]
     B --> E[🌤️ Serviço de Clima de Luanda]
-    D --> F[🤖 Gemini 3.6 Flash AI Engine]
     C --> F
+    D --> F
     E --> F
-    F --> G[🔊 Síntese de Voz TTS]
-    F --> H[📋 Resposta Inteligente com Citações]
+    F[📋 Resposta Inteligente com Citações] --> G[🔊 Síntese de Voz TTS]
     G --> A
     H --> A
 
@@ -73,7 +71,6 @@ graph TD
 | Camada | Tecnologia | Função |
 | :--- | :--- | :--- |
 | 🎨 **Frontend** | React 18 + Vite + Tailwind CSS | Interface moderna, responsiva em todos os ecrãs |
-| 🧠 **IA & RAG** | Gemini 3.6 Flash + Vector Index | Respostas gastronômicas com citação de fontes |
 | 🔊 **Voz** | Web Speech API (STT / TTS) | Atendimento hands-free e leitura em áudio |
 | 📄 **Documentos** | PDF / CSV / Word / JSON Reader | Leitura e fragmentação semântica de arquivos |
 | 🗄️ **Backend** | Node.js + Express | Servidor full-stack e API REST |
@@ -83,8 +80,8 @@ graph TD
 
 ## 🚀 Funcionalidades
 
-- 💬 **Agente Virtual Inteligente** — tira dúvidas de pratos, preços em AOA e receitas de Angola
-- 🎙️ **Comando de Voz & Áudio TTS** — fale sua mensagem e ouça o assistente responder em alto-falante
+- 💬 **Atendimento Virtual** — tira dúvidas de pratos, preços em AOA e receitas de Angola
+- 🎙️ **Comando de Voz & Áudio TTS** — fale sua mensagem e ouça as respostas sintetizadas em português
 - 📄 **Gerenciador RAG** — faça upload de PDFs/CSVs com cardápios e consulte trechos exatos
 - 🍲 **Cardápio em Kwanzas (AOA)** — fotos, preços, tempo de preparo e tags de restrição alimentar
 - 📅 **Agendamento de Reservas** — formulário de reservas com confirmação instantânea no banco de dados
@@ -140,7 +137,7 @@ docker run -p 3000:3000 -e GEMINI_API_KEY=seu_api_key pense-logico-sabores
    - Build Command: `npm run build`
    - Output Directory: `dist`
 3. **Variáveis de Ambiente**:
-   - `GEMINI_API_KEY` — Chave da API do Google Gemini
+    - `PORT` — Porta do servidor (opcional, padrão 3000)
 
 ---
 
@@ -153,15 +150,14 @@ docker run -p 3000:3000 -e GEMINI_API_KEY=seu_api_key pense-logico-sabores
 ├── Dockerfile              # Imagem Docker containerizada
 ├── netlify.toml            # Configuração de deploy Netlify
 ├── server/
-│   ├── gemini.ts           # Integração com @google/genai SDK
 │   ├── ragEngine.ts        # Motor RAG e indexador vetorial
 │   ├── database.ts         # Banco de dados do cardápio e reservas
 │   ├── weatherService.ts   # Consulta de clima de Luanda
-│   └── angolaPipeline.ts   # Pipeline de encadeamento RAG + IA
+│       └── angolaPipeline.ts   # Pipeline de encadeamento RAG + Banco de Dados + Clima
 └── src/
     ├── App.tsx             # Componente raiz com navegação responsiva
     ├── components/
-    │   ├── ChatAgent.tsx   # Chat com IA, Voz STT & Síntese TTS
+    │   ├── ChatAgent.tsx   # Chat com atendimento, Voz STT & Síntese TTS
     │   ├── MenuCatalog.tsx # Catálogo do restaurante e supermercado
     │   ├── RagManager.tsx  # Interface de upload de documentos RAG
     │   ├── ReservationSystem.tsx # Módulo de reservas de mesa
@@ -177,7 +173,7 @@ docker run -p 3000:3000 -e GEMINI_API_KEY=seu_api_key pense-logico-sabores
 
 | Funcionalidade | Teste |
 | :--- | :--- |
-| Chat com IA | Perguntar "Qual o preço da Muamba de Galinha?" |
+| Chat | Perguntar "Qual o preço da Muamba de Galinha?" |
 | Voz (STT & TTS) | Clicar no microfone, falar a pergunta e ouvir a resposta |
 | Upload RAG | Enviar PDF/TXT de receitas e fazer busca semântica |
 | Cardápio | Filtrar pratos sem glúten e ver preços em Kwanzas (AOA) |
@@ -193,11 +189,11 @@ Sim! Todos os preços de refeições e produtos do supermercado gourmet são cot
 
 ### **Como funciona o atendimento por voz?**
 
-Você pode clicar no ícone de microfone no chat para gravar sua pergunta em português (STT). Ao receber a resposta da IA, o sistema pode sintetizar o áudio (TTS) automaticamente.
+Você pode clicar no ícone de microfone no chat para gravar sua pergunta em português (STT). Ao receber a resposta, o sistema pode sintetizar o áudio (TTS) automaticamente.
 
 ### **Como adicionar novos documentos ao RAG?**
 
-Basta acessar a aba **"Documentos RAG"**, fazer upload do arquivo (PDF, Word, Excel, CSV ou TXT) e ele será automaticamente indexado para consulta da IA.
+Basta acessar a aba "Documentos RAG", fazer upload do arquivo (PDF, Word, Excel, CSV ou TXT) e ele será automaticamente indexado para consulta da base de conhecimento.
 
 ---
 

@@ -109,7 +109,7 @@ export const RagManager: React.FC<RagManagerProps> = ({ onDocumentCountChange })
           </div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-stone-900">Base de Conhecimento RAG - Pense Lógico Sabores 🇦🇴</h1>
           <p className="text-xs sm:text-sm text-stone-600 mt-1 max-w-2xl font-sans">
-            Envie manuais de restaurante, tabelas em Kwanzas (AOA), cardápios de Luanda e receitas de Angola para alimentar o agente com busca semântica de alta precisão.
+            Envie manuais de restaurante, tabelas em Kwanzas (AOA), cardápios de Luanda e receitas de Angola para alimentar a base de conhecimento com busca semântica de alta precisão.
           </p>
         </div>
 

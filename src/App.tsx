@@ -41,7 +41,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-stone-100 text-stone-900 font-sans antialiased selection:bg-[#E05A00] selection:text-white">
+    <div className="min-h-screen bg-stone-100 text-stone-900 font-sans antialiased selection:bg-[#E05A00] selection:text-white max-w-full overflow-x-hidden">
       <Navbar
         activeTab={activeTab}
         setActiveTab={setActiveTab}

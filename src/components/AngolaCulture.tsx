@@ -202,7 +202,7 @@ export const AngolaCulture: React.FC<AngolaCultureProps> = ({
                   onClick={() => onAskAgent(`Gostaria de pedir ou saber detalhes da receita do ${selectedRegion.specialtyDish} de ${selectedRegion.province} no Pense Lógico Sabores`)}
                   className="bg-[#E05A00] text-white font-extrabold text-xs px-4 py-2 rounded-xl flex items-center gap-1.5 hover:bg-[#c84e00] transition-colors shadow-sm"
                 >
-                  <Utensils className="w-3.5 h-3.5" /> Perguntar ao Agente IA <ChevronRight className="w-3.5 h-3.5" />
+                  <Utensils className="w-3.5 h-3.5" /> Consultar atendente <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>

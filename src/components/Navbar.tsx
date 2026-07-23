@@ -1,5 +1,5 @@
 import React from 'react';
-import { Bot, FileText, Globe, Utensils, CalendarCheck, CloudSun, Sparkles } from 'lucide-react';
+import { MessageCircle, FileText, Globe, Utensils, CalendarCheck, CloudSun, Sparkles } from 'lucide-react';
 import { WeatherData } from '../types';
 
 interface NavbarProps {
@@ -25,7 +25,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* Logo & Brand Details */}
           <div className="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
             <div className="bg-[#E05A00] p-2 sm:p-2.5 rounded-xl text-white shadow-sm shrink-0 flex items-center justify-center">
-              <Bot className="w-5 h-5 sm:w-6 sm:h-6" />
+              <MessageCircle className="w-5 h-5 sm:w-6 sm:h-6" />
             </div>
             
             <div className="min-w-0">
@@ -58,22 +58,22 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Navigation Tabs Bar (Scrollable on small screens, row on larger) */}
-        <nav className="flex items-center justify-start md:justify-center overflow-x-auto gap-1.5 sm:gap-2 pt-2 border-t border-stone-100 scrollbar-none font-mono">
+        <nav className="flex items-center justify-start md:justify-center overflow-x-auto gap-1 sm:gap-2 pt-2 border-t border-stone-100 scrollbar-none font-mono">
           <button
             onClick={() => setActiveTab('chat')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
               activeTab === 'chat'
                 ? 'bg-[#E05A00] text-white shadow-sm'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100 border border-stone-200/60 bg-stone-50/50'
             }`}
           >
-            <Bot className="w-4 h-4" />
-            <span>Agente IA</span>
+            <MessageCircle className="w-4 h-4" />
+            <span>Atendimento</span>
           </button>
 
           <button
             onClick={() => setActiveTab('rag')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 relative ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 relative ${
               activeTab === 'rag'
                 ? 'bg-[#E05A00] text-white shadow-sm'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100 border border-stone-200/60 bg-stone-50/50'
@@ -92,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab('angola')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
               activeTab === 'angola'
                 ? 'bg-[#E05A00] text-white shadow-sm'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100 border border-stone-200/60 bg-stone-50/50'
@@ -104,7 +104,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab('menu')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
               activeTab === 'menu'
                 ? 'bg-[#E05A00] text-white shadow-sm'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100 border border-stone-200/60 bg-stone-50/50'
@@ -116,7 +116,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 
           <button
             onClick={() => setActiveTab('reservations')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
+            className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl text-[10px] sm:text-xs font-bold uppercase tracking-wider transition-all whitespace-nowrap shrink-0 ${
               activeTab === 'reservations'
                 ? 'bg-[#E05A00] text-white shadow-sm'
                 : 'text-stone-600 hover:text-stone-900 hover:bg-stone-100 border border-stone-200/60 bg-stone-50/50'

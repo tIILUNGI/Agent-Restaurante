@@ -199,7 +199,7 @@ export const MenuCatalog: React.FC<MenuCatalogProps> = ({ onAskAgent }) => {
                 className="bg-amber-100 hover:bg-amber-200 text-[#E05A00] border border-amber-300 font-extrabold px-3 py-1.5 rounded-xl text-xs flex items-center gap-1.5 transition-all ml-auto shadow-sm"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
-                <span>Perguntar à IA</span>
+                <span>Consultar atendente</span>
               </button>
             </div>
           </div>
