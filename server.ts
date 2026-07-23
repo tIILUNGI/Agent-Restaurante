@@ -222,6 +222,9 @@ export async function startServer() {
   });
 }
 
-// Inicia o servidor quando executado diretamente via tsx
-startServer();
+// Inicia o servidor quando executado diretamente via tsx (não quando importado como módulo)
+const isDirectRun = process.argv[1]?.endsWith('server.ts') || process.argv[1]?.endsWith('server.js');
+if (isDirectRun) {
+  startServer();
+}
 
